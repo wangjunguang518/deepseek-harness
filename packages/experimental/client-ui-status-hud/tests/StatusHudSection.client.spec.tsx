@@ -38,47 +38,34 @@ function renderSection(hud: StatusHudView | undefined, overrides?: Partial<{
   const stopSpeaking = overrides?.stopSpeaking ?? vi.fn()
   const watchSession = overrides?.watchSession ?? vi.fn(() => () => {})
 
-  render(
-    <StatusHudSection
-      sessionId={brandString<SessionId>('session-1')}
-      presentation="docked"
-      dismissOverlay={vi.fn()}
-      useSession={(() => undefined) as never}
-      useProjection={(() => hud) as never}
-      useBroadcast={((selector?: (state: StatusHudBroadcastState) => unknown) =>
-        selector === undefined ? broadcast : selector(broadcast)) as never}
-      watchSession={watchSession}
-      setAutoBroadcast={setAutoBroadcast}
-      speakCurrentSummary={speakCurrentSummary}
-      replayAnnouncement={replayAnnouncement}
-      stopSpeaking={stopSpeaking}
-      t={translate as never}
-    />,
-  )
-  return { setAutoBroadcast, speakCurrentSummary, replayAnnouncement, stopSpeaking, watchSession }
+  const props = {
+    sessionId: brandString<SessionId>('session-1'),
+    presentation: 'docked' as const,
+    dismissOverlay: vi.fn(),
+    useSession: (() => undefined) as never,
+    useProjection: (() => hud) as never,
+    useAccess: () => true,
+    useConversation: (() => undefined) as never,
+    useInput: (() => undefined) as never,
+    inputActions: {} as never,
+    useChat: (() => undefined) as never,
+    useTrajectory: (() => undefined) as never,
+    useBroadcast: ((selector?: (state: StatusHudBroadcastState) => unknown) =>
+      selector === undefined ? broadcast : selector(broadcast)) as never,
+    watchSession,
+    setAutoBroadcast,
+    speakCurrentSummary,
+    replayAnnouncement,
+    stopSpeaking,
+    t: translate as never,
+  }
+  const { container } = render(<StatusHudSection {...props} />)
+  return { container, setAutoBroadcast, speakCurrentSummary, replayAnnouncement, stopSpeaking, watchSession }
 }
 
 describe('StatusHudSection', () => {
   it('renders nothing before the statusHud projection arrives', () => {
-    const { container } = render(
-      <StatusHudSection
-        sessionId={brandString<SessionId>('session-1')}
-        presentation="docked"
-        dismissOverlay={vi.fn()}
-        useSession={(() => undefined) as never}
-        useProjection={(() => undefined) as never}
-        useBroadcast={((selector?: (state: StatusHudBroadcastState) => unknown) => {
-          const state: StatusHudBroadcastState = { autoBroadcast: true, speaking: false, supported: true, lastSpokenSeq: null }
-          return selector === undefined ? state : selector(state)
-        }) as never}
-        watchSession={() => () => {}}
-        setAutoBroadcast={vi.fn()}
-        speakCurrentSummary={vi.fn()}
-        replayAnnouncement={vi.fn()}
-        stopSpeaking={vi.fn()}
-        t={translate as never}
-      />,
-    )
+    const { container } = renderSection(undefined)
     expect(container.firstChild).toBeNull()
   })
 

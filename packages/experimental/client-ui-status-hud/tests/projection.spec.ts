@@ -1,19 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createToolResultMessage, MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import { SessionLogOffset, SessionSeq, type SessionEvent, type SessionHeader, type SessionId } from '@deepseek-ai/dsh-session'
+import { createAssistantMessage, createToolResultMessage, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session'
 import { ApprovalRequestId } from '@deepseek-ai/dsh-user-approval/types'
 import { statusHudProjectionDefinition, type StatusHudState } from '../src/projection.ts'
 
-const HEADER: SessionHeader = {
-  version: 4,
-  id: brandString<SessionId>('session-hud-test'),
-  createdAt: 1_000,
-  isSeeded: false,
-}
-
 function initState(): StatusHudState {
-  return statusHudProjectionDefinition.init(HEADER, SessionLogOffset(0))
+  return statusHudProjectionDefinition.init()
 }
 
 function makeEvent<K extends SessionEvent['type']>(
@@ -38,11 +30,10 @@ describe('statusHud projection', () => {
     const callId = ToolCallId('call-1')
     const approvalId = ApprovalRequestId('approval-1')
     const assistantMsg = createAssistantMessage({
-      id: MessageId('msg-1'),
       content: [
         { type: 'text', text: 'Updated auth timeout logic.\n```ts\nconst x = 1\n```' },
       ],
-      source: { kind: 'model', provider: 'deepseek', model: 'deepseek-chat' },
+      source: { provider: 'deepseek', model: 'deepseek-chat' },
     })
 
     const events: SessionEvent[] = [
@@ -90,9 +81,9 @@ describe('statusHud projection', () => {
         turn: 1,
         step: 1,
         message: createToolResultMessage({
-          id: MessageId('msg-tool-1'),
           callId,
           content: [{ type: 'text', text: 'ok' }],
+          isError: false,
         }),
       }),
       makeEvent(7, 12_000, 'assistant/message', {
@@ -186,7 +177,7 @@ describe('statusHud projection', () => {
 
     const aborted = fold([
       makeEvent(2, 3_000, 'turn/start', { turn: 2 }),
-      makeEvent(3, 4_000, 'turn/end', { turn: 2, reason: { kind: 'aborted', reason: 'user' } }),
+      makeEvent(3, 4_000, 'turn/end', { turn: 2, reason: { kind: 'aborted', reason: { kind: 'user' } } }),
     ], failed)
     const abortedView = statusHudProjectionDefinition.wire.view(aborted)
     expect(abortedView.phase).toBe('aborted')
