@@ -5,7 +5,7 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { StatusHudView } from '../src/types.ts'
 import type { StatusHudBroadcastState } from '../src/client/controller.ts'
-import { StatusHudSection } from '../src/client/StatusHudSection.tsx'
+import { StatusHudSection, type StatusHudSectionProps } from '../src/client/StatusHudSection.tsx'
 import { zh, type StatusHudKey } from '../src/client/locales.ts'
 
 afterEach(cleanup)
@@ -42,23 +42,17 @@ function renderSection(hud: StatusHudView | undefined, overrides?: Partial<{
     sessionId: brandString<SessionId>('session-1'),
     presentation: 'docked' as const,
     dismissOverlay: vi.fn(),
-    useSession: (() => undefined) as never,
-    useProjection: (() => hud) as never,
-    useAccess: () => true,
-    useConversation: (() => undefined) as never,
-    useInput: (() => undefined) as never,
-    inputActions: {} as never,
-    useChat: (() => undefined) as never,
-    useTrajectory: (() => undefined) as never,
-    useBroadcast: ((selector?: (state: StatusHudBroadcastState) => unknown) =>
-      selector === undefined ? broadcast : selector(broadcast)) as never,
+    useSession: () => undefined,
+    useProjection: () => hud,
+    useBroadcast: (selector?: (state: StatusHudBroadcastState) => unknown) =>
+      selector === undefined ? broadcast : selector(broadcast),
     watchSession,
     setAutoBroadcast,
     speakCurrentSummary,
     replayAnnouncement,
     stopSpeaking,
-    t: translate as never,
-  }
+    t: translate,
+  } as StatusHudSectionProps
   const { container } = render(<StatusHudSection {...props} />)
   return { container, setAutoBroadcast, speakCurrentSummary, replayAnnouncement, stopSpeaking, watchSession }
 }
