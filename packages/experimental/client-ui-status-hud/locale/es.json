@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Panel de estado y aviso por voz",
+    "description": "Muestra un resumen de estado en vivo basado en reglas en el panel de sesión y anuncia hitos clave con síntesis de voz del navegador."
+  }
+}

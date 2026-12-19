@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tableau d'état et annonce vocale",
+    "description": "Affiche un résumé d'état en direct basé sur des règles dans le panneau de session et annonce les étapes clés via la synthèse vocale du navigateur."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Painel de status e aviso por voz",
+    "description": "Exibe um resumo de status em tempo real baseado em regras no painel da sessão e anuncia marcos importantes com a síntese de voz do navegador."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Status HUD and voice broadcast",
+    "description": "Show a rule-based live status summary in the session panel and speak key milestones with the browser speech synthesizer."
+  }
+}

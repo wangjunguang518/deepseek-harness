@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Status-HUD und Sprachansage",
+    "description": "Zeigt eine regelbasierte Live-Statuszusammenfassung im Sitzungspanel an und spricht wichtige Meilensteine über die Sprachsynthese des Browsers."
+  }
+}
